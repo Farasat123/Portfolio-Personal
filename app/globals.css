@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-border: rgba(59, 130, 246, 0.14);
+  --accent: #4f9dff;
+  --accent-2: #5ef2d6;
+  --muted: rgba(71, 85, 105, 0.72);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sora);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, rgba(59, 130, 246, 0.28), transparent 28%),
+    radial-gradient(circle at top right, rgba(96, 165, 250, 0.24), transparent 26%),
+    radial-gradient(circle at bottom, rgba(37, 99, 235, 0.16), transparent 32%),
+    linear-gradient(180deg, #ffffff 0%, #f3f8ff 38%, #dbeafe 100%);
+  color: var(--foreground);
+  font-family: var(--font-sora), system-ui, sans-serif;
+  background-attachment: fixed;
+}
+
+html.dark body {
+  background: radial-gradient(circle at top, #0d1530 0%, #05070f 40%, #05070f 100%);
+}
+
+* {
+  scrollbar-color: #203258 transparent;
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #3558ff 0%, #1c9dd7 100%);
+  border-radius: 999px;
+}
