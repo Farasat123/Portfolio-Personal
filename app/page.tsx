@@ -526,7 +526,7 @@ export default function Home() {
               className="relative h-72 w-72 overflow-hidden rounded-full border border-slate-200/70 bg-gradient-to-br from-slate-200/40 via-white/70 to-transparent shadow-2xl dark:border-white/20 dark:from-white/10 dark:via-white/5"
             >
               <Image
-                src="/Pic01.JPEG"
+                src="/projects/Pic01.jpeg"
                 alt="Syed Farasat Abbas"
                 fill
                 className="object-cover"
