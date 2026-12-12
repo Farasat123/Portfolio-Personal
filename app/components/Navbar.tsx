@@ -1,110 +1,148 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { navItems, profile, type SectionId } from "../data/portfolio";
 import ThemeToggle from "./ThemeToggle";
 
-const sections = [
-  "home",
-  "about",
-  "skills",
-  "projects",
-  "certifications",
-  "education",
-  "contact",
-];
-
 export default function Navbar() {
-  const [active, setActive] = useState("home");
+  const [active, setActive] = useState<SectionId>("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
+  // Header background once the page is scrolled
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Active section: whichever section crosses the upper-middle of the viewport
   useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActive(entry.target.id);
-          }
+          if (entry.isIntersecting) setActive(entry.target.id as SectionId);
         });
       },
-      { threshold: 0.3 }
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
     );
-
-    sections.forEach((section) => {
-      const element = document.getElementById(section);
-      if (element) {
-        observer.observe(element);
-      }
+    navItems.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
     });
-
     return () => observer.disconnect();
   }, []);
 
+  // Mobile menu: Escape to close, lock page scroll, close when resizing to desktop
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => desktop.matches && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onChange);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onChange);
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  const linkClass = (id: SectionId) =>
+    `relative rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+      active === id ? "text-fg" : "text-muted hover:text-fg"
+    }`;
+
   return (
-    <header className="fixed left-0 right-0 top-0 z-40">
-      <div
-        className={`mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-3 transition sm:px-8 sm:py-4 lg:px-12 ${
-          scrolled
-            ? "rounded-b-2xl border border-slate-200/70 bg-white/80 shadow-xl backdrop-blur dark:border-white/10 dark:bg-slate-950/80"
-            : "bg-transparent"
-        }`}
-      >
-        <a href="#home" className="text-xs font-semibold tracking-[0.16em] sm:text-sm sm:tracking-[0.2em]">
-          FARASAT
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        scrolled || menuOpen
+          ? "border-line bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/75"
+          : "border-transparent bg-transparent"
+      }`}
+    >
+      <div className="container-page flex h-16 items-center justify-between gap-4">
+        <a
+          href="#home"
+          className="flex items-center gap-2.5 font-semibold tracking-tight text-fg"
+          aria-label={`${profile.name}, back to top`}
+        >
+          <span
+            aria-hidden="true"
+            className="grid h-8 w-8 place-items-center rounded-lg bg-fg font-mono text-xs font-semibold text-bg"
+          >
+            SF
+          </span>
+          <span className="hidden text-sm sm:inline lg:hidden xl:inline">{profile.name}</span>
         </a>
-        <nav className="hidden items-center gap-6 text-xs uppercase tracking-[0.2em] text-slate-500 dark:text-slate-300 lg:flex">
-          {sections.map((section) => (
-            <a
-              key={section}
-              href={`#${section}`}
-              className={`transition hover:text-slate-900 dark:hover:text-white ${
-                active === section
-                  ? "text-slate-900 dark:text-white"
-                  : "text-slate-500 dark:text-slate-400"
-              }`}
-            >
-              {section}
-            </a>
-          ))}
+
+        <nav aria-label="Primary" className="hidden lg:block">
+          <ul className="flex items-center gap-0.5">
+            {navItems.map(({ id, label }) => (
+              <li key={id}>
+                <a href={`#${id}`} className={linkClass(id)} aria-current={active === id ? "true" : undefined}>
+                  {label}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-x-3 -bottom-px h-px bg-accent transition-transform duration-300 ${
+                      active === id ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
         </nav>
-        <div className="flex items-center gap-3">
+
+        <div className="flex items-center gap-2">
           <ThemeToggle />
           <button
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 lg:hidden dark:border-white/10 dark:bg-white/5 dark:text-white"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-label="Toggle navigation"
+            ref={menuButtonRef}
+            type="button"
+            className="icon-btn lg:hidden"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
           >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
           </button>
         </div>
       </div>
-      {menuOpen && (
-        <div className="max-h-[70vh] overflow-y-auto border-t border-slate-200/70 bg-white/90 px-4 py-5 backdrop-blur lg:hidden sm:px-6 sm:py-6 dark:border-white/10 dark:bg-slate-950/90">
-          <div className="flex flex-col gap-4 text-sm uppercase tracking-[0.2em] text-slate-500 dark:text-slate-300">
-            {sections.map((section) => (
+
+      <nav
+        id="mobile-menu"
+        aria-label="Mobile"
+        hidden={!menuOpen}
+        className="h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-bg lg:hidden"
+      >
+        <ul className="container-page flex flex-col py-4">
+          {navItems.map(({ id, label }, index) => (
+            <li key={id} className="border-b border-line last:border-b-0">
               <a
-                key={section}
-                href={`#${section}`}
-                className={`transition hover:text-slate-900 dark:hover:text-white ${
-                  active === section
-                    ? "text-slate-900 dark:text-white"
-                    : "text-slate-500 dark:text-slate-400"
-                }`}
+                href={`#${id}`}
                 onClick={() => setMenuOpen(false)}
+                aria-current={active === id ? "true" : undefined}
+                className={`flex items-center justify-between py-4 text-lg font-medium transition-colors ${
+                  active === id ? "text-accent" : "text-fg hover:text-accent"
+                }`}
               >
-                {section}
+                {label}
+                <span className="font-mono text-xs text-muted">{String(index + 1).padStart(2, "0")}</span>
               </a>
-            ))}
-          </div>
-        </div>
-      )}
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
   );
 }

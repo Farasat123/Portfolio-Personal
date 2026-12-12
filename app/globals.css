@@ -2,56 +2,226 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ------------------------------------------------------------------
+   Design tokens
+   Light and dark are tuned separately (dark is not an inversion).
+   Accent blue keeps the original identity but is darkened in light
+   mode to meet WCAG AA contrast on white surfaces.
+------------------------------------------------------------------- */
 :root {
-  --background: #ffffff;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-border: rgba(59, 130, 246, 0.14);
-  --accent: #4f9dff;
-  --accent-2: #5ef2d6;
-  --muted: rgba(71, 85, 105, 0.72);
+  --bg: #f6f7f9;
+  --bg-subtle: #eef1f5;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --line: #e3e7ee;
+  --line-strong: #cfd6e1;
+  --fg: #0b1220;
+  --fg-2: #334155;
+  --muted: #5b6577;
+  --accent: #1d5fd6;
+  --accent-hover: #174fb4;
+  --accent-soft: #e8f0fd;
+  --accent-fg: #ffffff;
+  --success: #15803d;
+  --danger: #b42318;
+  --grid-dot: rgba(15, 23, 42, 0.07);
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-lift: 0 12px 32px -12px rgba(16, 24, 40, 0.18);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #090c12;
+  --bg-subtle: #0d1119;
+  --surface: #10151e;
+  --surface-2: #141a25;
+  --line: #1f2735;
+  --line-strong: #2c3647;
+  --fg: #e8ecf3;
+  --fg-2: #c3cad6;
+  --muted: #8f9aad;
+  --accent: #6ea8ff;
+  --accent-hover: #8cbbff;
+  --accent-soft: rgba(110, 168, 255, 0.1);
+  --accent-fg: #07101f;
+  --success: #4ade80;
+  --danger: #f87171;
+  --grid-dot: rgba(148, 163, 184, 0.08);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.02) inset;
+  --shadow-lift: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-sora);
-  --font-mono: var(--font-jetbrains-mono);
+  --color-bg: var(--bg);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
 }
 
+/* ------------------------------------------------------------------
+   Base
+------------------------------------------------------------------- */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background:
-    radial-gradient(circle at top left, rgba(59, 130, 246, 0.28), transparent 28%),
-    radial-gradient(circle at top right, rgba(96, 165, 250, 0.24), transparent 26%),
-    radial-gradient(circle at bottom, rgba(37, 99, 235, 0.16), transparent 32%),
-    linear-gradient(180deg, #ffffff 0%, #f3f8ff 38%, #dbeafe 100%);
-  color: var(--foreground);
-  font-family: var(--font-sora), system-ui, sans-serif;
-  background-attachment: fixed;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
 }
 
-html.dark body {
-  background: radial-gradient(circle at top, #0d1530 0%, #05070f 40%, #05070f 100%);
+::selection {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
 * {
-  scrollbar-color: #203258 transparent;
+  scrollbar-color: var(--line-strong) transparent;
   scrollbar-width: thin;
 }
 
-*::-webkit-scrollbar {
-  width: 8px;
+/* ------------------------------------------------------------------
+   Components (small, reusable primitives)
+------------------------------------------------------------------- */
+@utility container-page {
+  @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
 }
 
-*::-webkit-scrollbar-track {
-  background: transparent;
+@utility section {
+  @apply py-20 sm:py-24 lg:py-28;
 }
 
-*::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #3558ff 0%, #1c9dd7 100%);
-  border-radius: 999px;
+@utility card {
+  @apply rounded-xl border border-line bg-surface shadow-card;
+}
+
+@utility card-interactive {
+  @apply card transition duration-300 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift motion-reduce:transform-none;
+}
+
+@utility eyebrow {
+  @apply font-mono text-xs font-medium tracking-wide text-accent uppercase;
+}
+
+@utility tag {
+  @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-2 px-2 py-1 font-mono text-[11px] leading-none font-medium text-fg-2;
+}
+
+@utility btn {
+  @apply inline-flex h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold whitespace-nowrap transition duration-200 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply btn bg-accent text-accent-fg hover:bg-accent-hover;
+}
+
+@utility btn-secondary {
+  @apply btn border border-line-strong bg-surface text-fg hover:border-fg/40 hover:bg-surface-2;
+}
+
+@utility btn-ghost {
+  @apply btn px-3 text-fg-2 hover:bg-bg-subtle hover:text-fg;
+}
+
+@utility icon-btn {
+  @apply inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-surface text-fg-2 transition duration-200 hover:border-line-strong hover:text-fg;
+}
+
+@utility text-link {
+  @apply inline-flex items-center gap-1 font-medium text-fg underline-offset-4 transition hover:text-accent hover:underline;
+}
+
+@utility field-label {
+  @apply mb-1.5 block text-sm font-medium text-fg;
+}
+
+@utility field {
+  @apply block w-full rounded-lg border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-fg placeholder:text-muted/80 transition outline-none focus:border-accent focus:ring-3 focus:ring-accent/20 aria-[invalid=true]:border-danger;
+}
+
+/* Subtle dotted backdrop used behind the hero */
+.bg-dots {
+  background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 40%, transparent 100%);
+}
+
+/* ------------------------------------------------------------------
+   Reveal-on-scroll. Only hides content when JS is running
+   (html.js is set inline in <head>), so no-JS visitors see everything.
+------------------------------------------------------------------- */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js .reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .js .reveal,
+  .animate-fade-up {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

@@ -1,17 +1,17 @@
 "use client";
 
 import { ThemeProvider } from "next-themes";
-import { Toaster } from "react-hot-toast";
 
 type ProvidersProps = {
   children: React.ReactNode;
 };
 
 export function Providers({ children }: ProvidersProps) {
+  // Theme choice is persisted to localStorage by next-themes.
+  // First visit follows the operating-system preference.
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
       {children}
-      <Toaster position="top-right" />
     </ThemeProvider>
   );
 }
